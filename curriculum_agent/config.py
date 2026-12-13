@@ -55,7 +55,7 @@ class Settings:
         if self.llm_model:
             return self.llm_model
         return {
-            "groq": "llama-3.3-70b-versatile",
+            "groq": "openai/gpt-oss-120b",
             "openai": "gpt-4o-mini",
             "google": "gemini-2.0-flash",
             "ollama": "llama3.1",

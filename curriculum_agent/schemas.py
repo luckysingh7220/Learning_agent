@@ -124,3 +124,18 @@ class ReviewReport(BaseModel):
     score: float
     issues: List[str] = Field(default_factory=list)
     target: Literal["none", "curriculum"] = "none"
+
+
+class CriterionGrade(BaseModel):
+    criterion: str
+    awarded_marks: float = Field(ge=0)
+    max_marks: int = Field(gt=0)
+    comment: str = ""
+
+
+class AssignmentEvaluation(BaseModel):
+    criterion_scores: List[CriterionGrade]
+    overall_feedback: str
+    strengths: List[str] = Field(default_factory=list)
+    improvements: List[str] = Field(default_factory=list)
+    citations: List[str] = Field(default_factory=list)

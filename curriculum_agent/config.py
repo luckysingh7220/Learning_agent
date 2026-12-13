@@ -50,6 +50,7 @@ class Settings:
 
     docs_dir: Path = field(default_factory=lambda: Path(_env("DOCS_DIR", str(ROOT_DIR / "data" / "sample_docs"))))
     index_dir: Path = field(default_factory=lambda: Path(_env("INDEX_DIR", str(ROOT_DIR / "storage" / "index"))))
+    db_path: Path = field(default_factory=lambda: Path(_env("DB_PATH", str(ROOT_DIR / "storage" / "learnerai.db"))))
 
     def default_model(self) -> str:
         if self.llm_model:

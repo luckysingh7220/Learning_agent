@@ -1,4 +1,4 @@
-# AI-Powered Adaptive Curriculum & Assignment Generator
+# LearnerAI — Adaptive Curriculum & Assignment Studio
 
 An agentic AI application that reads academic material and a learner's profile, diagnoses the learner's skill gaps, and generates a **personalised curriculum, explanations, assignments and an assessment**. A quiz attempt updates the learner model and the plan **adapts** in the next round.
 
@@ -24,6 +24,8 @@ For the Streamlit Community Cloud deployment steps, secrets configuration, and s
 | Generation | Curriculum planner, then three agents **in parallel**: explanations, assignments (with marking rubric), MCQ assessment (with Bloom levels) |
 | Guardrails | A reviewer checks gap coverage, time budget, difficulty, citations and question validity, repairs small issues and sends bad plans back to the planner |
 | Adaptive loop | Quiz answers are graded per topic, mastery is updated (moving average), and the plan is regenerated as v2, v3 and so on |
+| Auth & history | SQLite user accounts (PBKDF2-HMAC-SHA256) + Guest demo mode, persistent learner profiles, saved plans, quiz history, and module completion tracking |
+| Assignment grading | Submit written or uploaded solutions (`.txt`, `.md`, `.py`) for rubric-based LLM auto-grading (with deterministic offline fallback) and apply scores to adapt the plan |
 | Transparency | Live progress per node, an agent trace, retrieval scores (BM25 rank, vector rank, RRF, rerank) and a citation index |
 | Offline mode | With no API key, every agent uses a deterministic evidence-based fallback, so the app always runs |
 | Export | Markdown learning pack and raw JSON |
@@ -56,8 +58,8 @@ Every node reads and writes one shared, typed `CurriculumState`. The run is chec
 ## 3. Project structure
 
 ```
-agentic_pro/
-├── app.py                     # Streamlit UI
+Learner_agent/
+├── app.py                     # Streamlit UI (LearnerAI)
 ├── cli.py                     # command-line runner
 ├── curriculum_agent/
 │   ├── config.py              # settings from .env
@@ -70,6 +72,8 @@ agentic_pro/
 │   ├── graph.py               # the LangGraph workflow (nodes, edges, loops)
 │   ├── fallbacks.py           # deterministic offline generators
 │   ├── adaptive.py            # quiz grading + learner model update
+│   ├── grading.py             # assignment rubric auto-grading
+│   ├── storage.py             # SQLite auth, saved plans, quiz & assignment history
 │   └── export.py              # Markdown export
 ├── data/
 │   ├── sample_docs/           # 5 sample Machine Learning notes
@@ -86,7 +90,7 @@ agentic_pro/
 Requires **Python 3.10 to 3.12**.
 
 ```powershell
-cd "C:\Users\Lucky\Desktop\All File\agentic_pro"
+cd "C:\Users\Lucky\Desktop\All File\Learner_agent"
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt

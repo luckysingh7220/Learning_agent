@@ -42,6 +42,8 @@ regenerated (adaptive loop).
 | `curriculum_agent/graph.py` | **The workflow.** `build_graph(kb, llm, settings, checkpointer)` defines all nodes as closures and wires them; `run(graph, profile, thread_id, on_step)` streams updates and returns the final state |
 | `curriculum_agent/fallbacks.py` | Deterministic, evidence-based generators for every agent (used offline and when an LLM reply fails validation). MCQs are cloze questions built from `**bold**` terms in the notes |
 | `curriculum_agent/adaptive.py` | `grade_quiz(questions, answers)` → per-topic scores; `update_profile(profile, topic_scores)` → EMA mastery update (`0.4·old + 0.6·new`), ≥80 → known, <50 → weak, level recomputed |
+| `curriculum_agent/grading.py` | `grade_assignment(llm, assignment, submission_text, evidence, level)` → rubric-based evaluation using `structured_call` with deterministic fallback, clamped criterion marks, and citation filtering |
+| `curriculum_agent/storage.py` | SQLite persistence (`storage/learnerai.db`): PBKDF2-HMAC-SHA256 signup/login, user profiles, saved plans, quiz attempts, assignment submissions, module completion, and dashboard stats |
 | `curriculum_agent/export.py` | `to_markdown(state)` learning pack |
 | `data/sample_docs/` | 5 Machine Learning notes (foundations, linear regression + gradient descent, classification + metrics, evaluation/overfitting/regularisation, neural networks). File order `01_..05_` is used as default syllabus order |
 | `data/profiles/` | Sample learners: `beginner_riya`, `intermediate_arjun`, `advanced_meera` |

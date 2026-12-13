@@ -13,7 +13,9 @@ from .schemas import (
     MCQ,
     Assessment,
     Assignment,
+    AssignmentEvaluation,
     AssignmentSet,
+    CriterionGrade,
     Curriculum,
     Explanation,
     ExplanationSet,
@@ -215,3 +217,68 @@ def assessment(modules: List[Module], catalog: Dict[str, Dict], per_module: int,
                 explanation="Generic question: no definitional sentence was found in the evidence.",
             ))
     return Assessment(questions=questions)
+
+
+def grade_assignment(assignment: Dict, submission_text: str, evidence_texts: List[str]) -> AssignmentEvaluation:
+    """Deterministic rubric-based assignment scorer for offline mode."""
+    rubric = assignment.get("rubric") or [
+        {"criterion": "Conceptual correctness", "marks": 5},
+        {"criterion": "Worked example and clarity", "marks": 5},
+    ]
+    sub_lower = submission_text.lower()
+    sub_tokens = set(tokenize(submission_text))
+    word_count = len(submission_text.split())
+
+    ref_text = " ".join([assignment.get("task", ""), *assignment.get("deliverables", []), *evidence_texts])
+    ref_tokens = set(tokenize(ref_text))
+    overlap = len(sub_tokens & ref_tokens) / max(min(len(ref_tokens), 18), 1)
+    concept_ratio = min(1.0, overlap * 1.35)
+    depth_ratio = min(1.0, word_count / 60.0)
+    has_example = any(k in sub_lower for k in ("example", "for instance", "suppose", "e.g.", "=", "def ", "return "))
+    has_reflection = any(k in sub_lower for k in ("because", "therefore", "however", "challenging", "hardest", "learned"))
+    structure_ratio = min(1.0, 0.35 + (0.25 if "\n" in submission_text else 0.0) + (0.2 if has_reflection else 0.0) + 0.2 * depth_ratio)
+
+    criterion_scores: List[CriterionGrade] = []
+    for item in rubric:
+        crit = item["criterion"]
+        max_m = max(1, int(item["marks"]))
+        cl = crit.lower()
+        if any(k in cl for k in ("example", "implement", "code", "practice")):
+            ratio = 0.55 * concept_ratio + 0.25 * (1.0 if has_example else 0.3) + 0.20 * depth_ratio
+            note = "Includes concrete illustration/implementation." if has_example else "Add a concrete worked example or code snippet."
+        elif any(k in cl for k in ("clarity", "reflect", "deliverable", "structure")):
+            ratio = 0.65 * structure_ratio + 0.35 * concept_ratio
+            note = "Clear explanation and reasoning." if structure_ratio >= 0.7 else "Organise steps more clearly and add a short reflection."
+        else:
+            ratio = 0.7 * concept_ratio + 0.3 * depth_ratio
+            note = "Covers key concepts from the prompt and notes." if concept_ratio >= 0.5 else "Reference more core concepts from the cited notes."
+        raw = max(0.0, min(float(max_m), max_m * ratio))
+        awarded = round(raw * 2) / 2
+        criterion_scores.append(CriterionGrade(criterion=crit, awarded_marks=awarded, max_marks=max_m, comment=note))
+
+    strengths = []
+    improvements = []
+    if concept_ratio >= 0.5:
+        strengths.append("Demonstrates relevant vocabulary and concepts aligned with the assignment.")
+    else:
+        improvements.append("Incorporate more terminology and definitions from the module's cited notes.")
+    if has_example:
+        strengths.append("Supports the explanation with a concrete example or implementation.")
+    else:
+        improvements.append("Include at least one worked numerical or code example to verify understanding.")
+    if word_count < 35:
+        improvements.append("Expand your answer to fully address every deliverable.")
+    elif has_reflection:
+        strengths.append("Includes reasoning and reflection on why the approach works.")
+
+    total = sum(c.awarded_marks for c in criterion_scores)
+    max_total = sum(c.max_marks for c in criterion_scores) or 1
+    pct = round(100 * total / max_total, 1)
+    return AssignmentEvaluation(
+        criterion_scores=criterion_scores,
+        overall_feedback=f"Offline rubric evaluation scored {total:g}/{max_total} ({pct:.0f}%). "
+                         + ("Solid mastery shown." if pct >= 75 else "Review the feedback and refine your worked example."),
+        strengths=strengths or ["Submitted a complete attempt for the module task."],
+        improvements=improvements or ["Try extending your solution with an edge case or comparison."],
+        citations=list(assignment.get("citations", []))[:2],
+    )

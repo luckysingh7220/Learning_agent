@@ -1,4 +1,4 @@
-# Deploy Agentic Pro on Streamlit Community Cloud
+# Deploy LearnerAI on Streamlit Community Cloud
 
 This repository is a single Streamlit application. The entry point is `app.py`; it does not require a separate React frontend, Express server, or FastAPI service.
 
@@ -65,7 +65,7 @@ This fallback avoids downloading the embedding and cross-encoder models. BM25 an
 ## 6. Important hosting limitations
 
 - Community Cloud apps may sleep after inactivity and have CPU/RAM limits; the first model download and index build can be slow.
-- Temporary uploads, session state, and `MemorySaver` are not a permanent database. Do not promise durable learner history across server restarts.
+- Temporary uploads, session state, `MemorySaver`, and the local SQLite database (`storage/learnerai.db`) reside on the container filesystem, which resets on full app reboot/redeploy. Guest mode requires no account, and registered accounts persist within the active container lifecycle.
 - Uploaded documents are processed by the app and relevant retrieved text may be sent to the configured external LLM provider. Avoid confidential student records in a public demo.
 
 Official guides: <https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy> and <https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management>.

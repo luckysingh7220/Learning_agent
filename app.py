@@ -36,6 +36,11 @@ NODE_LABELS = {
 
 st.set_page_config(page_title="Adaptive Curriculum Generator", page_icon="🎓", layout="wide")
 
+# Load the local Agentic Pro theme (safe to omit the CSS file when running unstyled).
+_THEME_PATH = ROOT / "assets" / "theme.css"
+if _THEME_PATH.is_file():
+    st.markdown(f"<style>{_THEME_PATH.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
+
 # Streamlit Community Cloud secrets are copied into environment variables so the
 # existing Settings / LLM factory can use the same configuration locally and online.
 _SECRET_ENV_VARS = (
@@ -60,6 +65,14 @@ ss.setdefault("history", [])  # list of (version, profile dict, quiz score)
 
 # ------------------------------------------------------------------ sidebar
 with st.sidebar:
+    st.markdown(
+        """<div class="ap-brand">
+             <div class="ap-brand-mark">A</div>
+             <div><div class="ap-brand-name">Agentic Pro</div>
+             <div class="ap-brand-sub">Adaptive learning studio</div></div>
+           </div>""",
+        unsafe_allow_html=True,
+    )
     st.header("⚙️ Configuration")
     providers = ["groq", "openai", "google", "ollama", "offline"]
     default_provider = os.getenv("LLM_PROVIDER", "groq").lower()
@@ -134,12 +147,47 @@ with st.sidebar:
                f"Embeddings: `{stats['embeddings']}`  \nReranker: `{stats['reranker']}`")
 
 # ------------------------------------------------------------------ header + profile
-st.title("🎓 AI-Powered Adaptive Curriculum & Assignment Generator")
-st.caption("LangGraph multi-agent workflow · hybrid retrieval (BM25 + FAISS) · cross-encoder reranking · adaptive quiz loop")
+st.markdown(
+    """<section class="ap-hero">
+         <div class="ap-hero-main">
+           <div class="ap-kicker"><span class="ap-kicker-dot"></span> AGENTIC PRO &nbsp; / &nbsp; AI LEARNING STUDIO</div>
+           <h1>A learning path that <em>grows with you.</em></h1>
+           <p class="ap-hero-copy">Bring your course material and learning goals. Agentic Pro builds an evidence-grounded curriculum,
+           creates focused explanations and assignments, then adapts the next plan using your quiz performance.</p>
+           <div class="ap-hero-tags">
+             <span class="ap-hero-tag">Personalized curriculum</span>
+             <span class="ap-hero-tag">Hybrid RAG</span>
+             <span class="ap-hero-tag">Multi-agent workflow</span>
+           </div>
+         </div>
+         <aside class="ap-hero-panel">
+           <div class="ap-panel-top"><span class="ap-panel-title">Your adaptive learning loop</span><span class="ap-panel-live">SYSTEM FLOW</span></div>
+           <div class="ap-flow">
+             <div class="ap-flow-step"><span class="ap-flow-no">01</span><div>Understand the learner<span class="ap-flow-caption">Goals · level · skill gaps</span></div></div>
+             <div class="ap-flow-line"></div>
+             <div class="ap-flow-step"><span class="ap-flow-no">02</span><div>Retrieve trusted context<span class="ap-flow-caption">BM25 · vectors · reranking</span></div></div>
+             <div class="ap-flow-line"></div>
+             <div class="ap-flow-step"><span class="ap-flow-no">03</span><div>Build the learning pack<span class="ap-flow-caption">Plan · explain · practise</span></div></div>
+             <div class="ap-flow-line"></div>
+             <div class="ap-flow-step"><span class="ap-flow-no">04</span><div>Adapt from performance<span class="ap-flow-caption">Quiz · mastery · next version</span></div></div>
+           </div>
+         </aside>
+       </section>""",
+    unsafe_allow_html=True,
+)
 
 samples = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(PROFILES.glob("*.json"))}
 if "profile" not in ss:
     ss.profile = samples.get("beginner_riya") or next(iter(samples.values()))
+
+st.markdown(
+    """<div class="ap-section-head ap-profile-heading">
+         <div><div class="ap-section-kicker">STEP 01 &nbsp; / &nbsp; GET STARTED</div>
+         <div class="ap-section-title">Set up your learning profile</div></div>
+         <div class="ap-section-note">Start with a sample or tailor it to your goals</div>
+       </div>""",
+    unsafe_allow_html=True,
+)
 
 with st.expander("👤 Learner profile", expanded=ss.result is None):
     pick = st.selectbox("Start from a sample learner", ["(keep current)"] + list(samples))
@@ -198,6 +246,15 @@ if st.button("🚀 Generate personalised learning pack", type="primary"):
 
 res = ss.result
 if not res:
+    st.markdown(
+        """<div class="ap-empty">
+             <div class="ap-empty-icon">✦</div>
+             <div><p class="ap-empty-title">Your workspace is ready for its first learning plan</p>
+             <p class="ap-empty-copy">Choose a learner profile, add your course material and generate a learning pack.
+             Your diagnosis, curriculum, explanations, assignments and evidence will appear here.</p></div>
+           </div>""",
+        unsafe_allow_html=True,
+    )
     st.stop()
 
 # ------------------------------------------------------------------ results
@@ -209,6 +266,7 @@ m2.metric("Effective level", analysis["effective_level"])
 m3.metric("Modules", len(res["curriculum"]["modules"]))
 m4.metric("Quality score", f"{review['score']:.0%}", "approved" if review["approved"] else "has issues")
 
+st.markdown('<div class="ap-section-head"><div><div class="ap-section-kicker">YOUR GENERATED CONTENT</div><div class="ap-section-title">Explore your learning pack</div></div><div class="ap-section-note">Diagnosis · learning · assessment · evidence</div></div>', unsafe_allow_html=True)
 VIEWS = ["🩺 Diagnosis", "🗺️ Curriculum", "💡 Explanations", "📝 Assignments", "✅ Quiz & adapt",
          "🔎 Evidence", "🧭 Agent trace", "⬇️ Export"]
 # a keyed radio (instead of st.tabs) keeps the selected view across reruns, e.g. after submitting the quiz

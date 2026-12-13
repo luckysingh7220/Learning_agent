@@ -1,0 +1,12 @@
+{
+  "name": "Arjun",
+  "subject": "Machine Learning",
+  "goal": "Prepare for ML interviews and understand why models overfit",
+  "level": "intermediate",
+  "known_topics": ["linear regression", "train/test split", "logistic regression"],
+  "weak_topics": ["bias-variance trade-off", "regularisation", "cross-validation"],
+  "quiz_scores": {"linear regression": 85, "logistic regression": 70, "regularisation": 40, "cross-validation": 50, "bias-variance trade-off": 35},
+  "learning_style": "hands-on",
+  "weekly_hours": 8,
+  "duration_weeks": 3
+}

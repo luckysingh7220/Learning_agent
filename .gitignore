@@ -1,0 +1,12 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+storage/
+outputs/*
+!outputs/sample_pack_riya_offline.md
+.pytest_cache/
+
+# Streamlit local secrets
+.streamlit/secrets.toml

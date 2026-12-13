@@ -1,0 +1,12 @@
+{
+  "name": "Riya",
+  "subject": "Machine Learning",
+  "goal": "Build and evaluate my first regression and classification models for a college project",
+  "level": "beginner",
+  "known_topics": ["Python basics", "types of machine learning"],
+  "weak_topics": ["gradient descent", "evaluation metrics"],
+  "quiz_scores": {"linear regression": 40, "gradient descent": 25, "classification metrics": 30, "overfitting": 45},
+  "learning_style": "examples",
+  "weekly_hours": 6,
+  "duration_weeks": 4
+}

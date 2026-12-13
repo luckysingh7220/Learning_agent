@@ -1,0 +1,12 @@
+{
+  "name": "Meera",
+  "subject": "Machine Learning",
+  "goal": "Move from classical ML to deep learning and train neural networks confidently",
+  "level": "advanced",
+  "known_topics": ["linear regression", "logistic regression", "regularisation", "cross-validation"],
+  "weak_topics": ["backpropagation", "vanishing gradients"],
+  "quiz_scores": {"regularisation": 90, "cross-validation": 88, "neural networks": 55, "backpropagation": 40, "activation functions": 60},
+  "learning_style": "reading",
+  "weekly_hours": 10,
+  "duration_weeks": 3
+}

@@ -41,8 +41,8 @@
   backdrop-filter: blur(8px);
 }
 .block-container {
-  max-width: 1280px;
-  padding: 1.4rem 2.25rem 4rem;
+  max-width: 1260px;
+  padding: 1.5rem 2.25rem 4.25rem;
 }
 
 h1, h2, h3 {
@@ -51,22 +51,33 @@ h1, h2, h3 {
   font-weight: 500 !important;
   letter-spacing: -0.022em !important;
 }
+h1 { font-size: clamp(1.95rem, 3vw, 2.5rem) !important; line-height: 1.12 !important; }
+h2 { font-size: 1.42rem !important; line-height: 1.24 !important; margin: 0.35rem 0 0.65rem !important; }
+h3 { font-size: 1.22rem !important; line-height: 1.28 !important; margin: 0.25rem 0 0.5rem !important; }
 h4, h5, h6 {
   font-family: var(--la-sans) !important;
   color: var(--la-ink) !important;
   font-weight: 700 !important;
+  font-size: 0.98rem !important;
   letter-spacing: -0.01em !important;
 }
 p, li, label, .stMarkdown, [data-testid="stText"] {
   font-family: var(--la-sans);
+  font-size: 0.94rem;
+  line-height: 1.62;
   color: var(--la-ink-muted);
+}
+[data-testid="stVerticalBlockBorderWrapper"] h3 {
+  margin-top: 0.1rem !important;
+  margin-bottom: 0.55rem !important;
 }
 code, pre {
   font-family: var(--la-mono) !important;
+  font-size: 0.84rem;
 }
 hr {
   border-color: var(--la-line) !important;
-  margin: 1.25rem 0 !important;
+  margin: 1.1rem 0 !important;
 }
 
 /* Sidebar: warm tactile stone rail with high-contrast controls */
@@ -75,19 +86,22 @@ hr {
   border-right: 1px solid var(--la-line);
 }
 [data-testid="stSidebar"] > div:first-child {
-  padding: 1.25rem 1rem 2rem;
+  padding: 1.15rem 1rem 1.75rem;
+}
+[data-testid="stSidebar"] hr {
+  margin: 0.85rem 0 !important;
 }
 [data-testid="stSidebar"] h1,
 [data-testid="stSidebar"] h2,
 [data-testid="stSidebar"] h3,
 [data-testid="stSidebar"] h4 {
   font-family: var(--la-mono) !important;
-  font-size: 0.72rem !important;
+  font-size: 0.71rem !important;
   font-weight: 600 !important;
   text-transform: uppercase;
   letter-spacing: 0.08em !important;
   color: var(--la-ink-subtle) !important;
-  margin-top: 0.3rem;
+  margin: 0.2rem 0 0.45rem !important;
 }
 [data-testid="stSidebar"] p,
 [data-testid="stSidebar"] label,
@@ -95,10 +109,12 @@ hr {
   color: var(--la-ink) !important;
   font-family: var(--la-sans);
   font-size: 0.84rem;
+  line-height: 1.45;
 }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
   color: var(--la-ink-muted) !important;
   font-size: 0.76rem;
+  line-height: 1.45;
 }
 [data-testid="stSidebar"] [data-testid="stExpander"] {
   background: var(--la-surface);
@@ -206,7 +222,7 @@ hr {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.2rem 0 0.75rem;
+  padding: 0;
 }
 .la-brand-inline {
   display: inline-flex;
@@ -223,7 +239,7 @@ hr {
 }
 .la-nav-tag {
   font-family: var(--la-mono);
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   font-weight: 500;
   color: var(--la-teal);
   background: var(--la-teal-tint);
@@ -240,10 +256,11 @@ hr {
   border: 1px solid var(--la-line);
   border-radius: 999px;
   font-family: var(--la-mono);
-  font-size: 0.69rem;
+  font-size: 0.68rem;
   font-weight: 500;
+  letter-spacing: 0.03em;
   color: var(--la-ink-muted);
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
   box-shadow: var(--la-shadow-sm);
 }
 .la-eyebrow-dot {
@@ -254,13 +271,13 @@ hr {
 }
 .la-display {
   font-family: var(--la-serif);
-  font-size: clamp(2.2rem, 3.8vw, 3.1rem);
+  font-size: clamp(2.15rem, 3.6vw, 2.95rem) !important;
   font-weight: 500;
-  line-height: 1.09;
+  line-height: 1.09 !important;
   letter-spacing: -0.028em;
   color: var(--la-ink);
-  margin: 0 0 0.95rem;
-  max-width: 600px;
+  margin: 0 0 0.85rem !important;
+  max-width: 590px;
 }
 .la-display em {
   font-style: italic;
@@ -272,10 +289,10 @@ hr {
 }
 .la-lead {
   font-family: var(--la-sans);
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: 0.98rem;
+  line-height: 1.62;
   color: var(--la-ink-muted);
-  margin: 0 0 1.45rem;
+  margin: 0 0 1.3rem;
   max-width: 560px;
 }
 
@@ -815,12 +832,13 @@ hr {
 /* Horizontal View Switcher */
 [data-testid="stRadio"] [role="radiogroup"] {
   gap: 0.4rem;
+  flex-wrap: wrap;
 }
 [data-testid="stRadio"] [role="radiogroup"] label {
   background: var(--la-surface);
   border: 1px solid var(--la-line);
   border-radius: 8px;
-  padding: 0.44rem 0.78rem;
+  padding: 0.42rem 0.76rem;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--la-ink-muted);
@@ -834,6 +852,10 @@ hr {
   background: var(--la-teal-tint);
   border-color: var(--la-teal);
   color: var(--la-teal);
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label {
+  padding: 0.34rem 0.6rem;
+  font-size: 0.78rem;
 }
 
 /* Progress Bar */

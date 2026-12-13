@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import os
 import tempfile
@@ -183,7 +184,7 @@ def _render_landing_auth(db_path: Path) -> None:
         unsafe_allow_html=True,
     )
 
-    nav_left, nav_right = st.columns([4.2, 1])
+    nav_left, nav_right = st.columns([4.4, 1], vertical_alignment="center")
     with nav_left:
         st.markdown(
             f'<div class="la-topbar"><div class="la-brand-inline">'
@@ -198,7 +199,7 @@ def _render_landing_auth(db_path: Path) -> None:
             _enter_guest_mode()
             st.rerun()
 
-    st.markdown('<hr style="margin:0.35rem 0 1.85rem !important;" />', unsafe_allow_html=True)
+    st.markdown('<hr style="margin:0.75rem 0 1.75rem !important;" />', unsafe_allow_html=True)
 
     col_left, col_right = st.columns([1.24, 0.94], gap="large")
     with col_left:
@@ -251,9 +252,8 @@ def _render_landing_auth(db_path: Path) -> None:
                     display_name = st.text_input("Full name", placeholder="Riya Sharma")
                     username = st.text_input("Username", placeholder="3-30 chars (letters, numbers, _ or -)")
                     email = st.text_input("Email", placeholder="riya@university.edu")
-                    c1, c2 = st.columns(2)
-                    pw1 = c1.text_input("Password", type="password", placeholder="Min 6 characters")
-                    pw2 = c2.text_input("Confirm password", type="password", placeholder="Repeat password")
+                    pw1 = st.text_input("Password", type="password", placeholder="Minimum 6 characters")
+                    pw2 = st.text_input("Confirm password", type="password", placeholder="Re-enter your password")
                     signup_submitted = st.form_submit_button("Create account", type="primary", width="stretch")
                 if signup_submitted:
                     user, err = register_user(db_path, username, display_name, email, pw1, pw2)
@@ -317,7 +317,7 @@ def _render_progress_dashboard(user_id: int, db_path: Path) -> None:
         for plan in stats["plans"]:
             is_active = ss.current_plan_id == plan["id"]
             with st.container(border=True):
-                left, mid, right = st.columns([3.3, 1.1, 0.9])
+                left, mid, right = st.columns([3.4, 1.1, 0.9], vertical_alignment="center")
                 badge = " · Active" if is_active else ""
                 left.markdown(f"**v{plan['version']} — {plan['title']}**{badge}")
                 left.caption(
@@ -548,7 +548,7 @@ account_label = ss.auth_user["display_name"] if is_signed_in else "Guest Demo"
 st.markdown(
     f'<section class="la-studio-banner">'
     f'<div>'
-    f'<div class="la-banner-kicker"><span class="la-banner-dot"></span>LEARNERAI STUDIO · {active_subject.upper()} · {status_word}</div>'
+    f'<div class="la-banner-kicker"><span class="la-banner-dot"></span>LEARNERAI STUDIO · {html.escape(active_subject.upper())} · {html.escape(status_word)}</div>'
     f'<h1 class="la-banner-title">A study plan that <em>adapts with you.</em></h1>'
     f'<p class="la-banner-sub">Diagnose skill gaps from your baseline, generate cited curricula and assignments, grade your work by rubric, and evolve your plan after every quiz.</p>'
     f'<div class="la-banner-tags">'
@@ -557,12 +557,12 @@ st.markdown(
     f'<span class="la-banner-tag">Adaptive mastery loop</span>'
     f'</div></div>'
     f'<aside class="la-banner-panel">'
-    f'<div class="la-banner-panel-head"><span>ACTIVE SESSION</span><span>{status_word}</span></div>'
+    f'<div class="la-banner-panel-head"><span>ACTIVE SESSION</span><span>{html.escape(status_word)}</span></div>'
     f'<div class="la-banner-stat-list">'
-    f'<div class="la-banner-stat"><span>Learner</span><strong>{account_label}</strong></div>'
-    f'<div class="la-banner-stat"><span>Subject</span><strong>{active_subject}</strong></div>'
-    f'<div class="la-banner-stat"><span>Baseline level</span><strong>{active_level}</strong></div>'
-    f'<div class="la-banner-stat"><span>Study budget</span><strong>{active_budget}</strong></div>'
+    f'<div class="la-banner-stat"><span>Learner</span><strong>{html.escape(account_label)}</strong></div>'
+    f'<div class="la-banner-stat"><span>Subject</span><strong>{html.escape(active_subject)}</strong></div>'
+    f'<div class="la-banner-stat"><span>Baseline level</span><strong>{html.escape(active_level)}</strong></div>'
+    f'<div class="la-banner-stat"><span>Study budget</span><strong>{html.escape(active_budget)}</strong></div>'
     f'</div></aside></section>',
     unsafe_allow_html=True,
 )
@@ -720,10 +720,8 @@ if view == VIEWS[0]:
     st.dataframe(gaps, width="stretch", hide_index=True)
     st.markdown(f"**Strengths:** {', '.join(analysis['strengths']) or 'None recorded yet'}")
     st.markdown(
-        f"""<div class="la-callout">
-             <div class="la-callout-label">Recommended strategy</div>
-             <div class="la-callout-body">{analysis['learning_strategy']}</div>
-           </div>""",
+        f'<div class="la-callout"><div class="la-callout-label">Recommended strategy</div>'
+        f'<div class="la-callout-body">{html.escape(analysis["learning_strategy"])}</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -743,19 +741,17 @@ if view == VIEWS[1]:
     for m_idx, m in enumerate(cur["modules"]):
         is_done = m["title"] in completed_set
         with st.container(border=True):
-            head_col, check_col = st.columns([4.5, 1.2])
+            head_col, check_col = st.columns([4.5, 1.2], vertical_alignment="center")
             status_html = (
                 '<span class="la-badge-done">Completed</span>'
                 if is_done
                 else '<span class="la-badge-active">Active</span>'
             )
             prereq = f" · after: {', '.join(m['prerequisites'])}" if m["prerequisites"] else ""
+            meta_txt = f"{m['topic']} · {m['difficulty']} · {m['estimated_hours']} h · sources: {', '.join(m['sources']) or '-'}{prereq}"
             head_col.markdown(
-                f"""<div class="la-mod-meta">
-                     <span class="la-mod-num">{m_idx + 1:02d}</span>
-                     <span class="la-mod-caption">{m['topic']} · {m['difficulty']} · {m['estimated_hours']} h · sources: {', '.join(m['sources']) or '-'}{prereq}</span>
-                     {status_html}
-                   </div>""",
+                f'<div class="la-mod-meta"><span class="la-mod-num">{m_idx + 1:02d}</span>'
+                f'<span class="la-mod-caption">{html.escape(meta_txt)}</span>{status_html}</div>',
                 unsafe_allow_html=True,
             )
             head_col.markdown(f"### {m['title']}")
@@ -778,28 +774,23 @@ if view == VIEWS[2]:
             st.write(e["explanation"])
             if e["analogy"]:
                 st.markdown(
-                    f"""<div class="la-callout">
-                         <div class="la-callout-label">Intuition &amp; analogy</div>
-                         <div class="la-callout-body">{e['analogy']}</div>
-                       </div>""",
+                    f'<div class="la-callout"><div class="la-callout-label">Intuition &amp; analogy</div>'
+                    f'<div class="la-callout-body">{html.escape(e["analogy"])}</div></div>',
                     unsafe_allow_html=True,
                 )
             if e["worked_example"]:
                 st.markdown(
-                    f"""<div class="la-callout">
-                         <div class="la-callout-label">Worked example</div>
-                         <div class="la-callout-body">{e['worked_example']}</div>
-                       </div>""",
+                    f'<div class="la-callout"><div class="la-callout-label">Worked example</div>'
+                    f'<div class="la-callout-body">{html.escape(e["worked_example"])}</div></div>',
                     unsafe_allow_html=True,
                 )
             if e["key_points"]:
                 st.markdown("**Key points**\n" + "\n".join(f"- {k}" for k in e["key_points"]))
             if e["common_mistakes"]:
+                pitfalls = "<br/>".join(f"• {html.escape(k)}" for k in e["common_mistakes"])
                 st.markdown(
-                    f"""<div class="la-callout la-callout-amber">
-                         <div class="la-callout-label">Common pitfalls</div>
-                         <div class="la-callout-body">{"<br/>".join(f"• {k}" for k in e['common_mistakes'])}</div>
-                       </div>""",
+                    f'<div class="la-callout la-callout-amber"><div class="la-callout-label">Common pitfalls</div>'
+                    f'<div class="la-callout-body">{pitfalls}</div></div>',
                     unsafe_allow_html=True,
                 )
             st.caption(f"Citations: {', '.join(e['citations']) or 'none'}")

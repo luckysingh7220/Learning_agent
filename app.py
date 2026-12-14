@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import importlib
 import json
 import os
 import tempfile
@@ -27,6 +28,12 @@ from curriculum_agent import (
     run,
     update_profile,
 )
+import curriculum_agent.attention as _attention_mod
+
+if not hasattr(_attention_mod, "preview_attention_from_quiz"):
+    _attention_mod = importlib.reload(_attention_mod)
+preview_attention_from_quiz = _attention_mod.preview_attention_from_quiz
+select_attention_topics = _attention_mod.select_attention_topics
 from curriculum_agent.export import to_markdown
 from curriculum_agent.state import number_evidence
 from curriculum_agent.storage import (
@@ -363,6 +370,73 @@ def _render_progress_dashboard(user_id: int, db_path: Path) -> None:
             st.dataframe(pd.DataFrame(a_rows), width="stretch", hide_index=True)
 
 
+def _render_attention_cards(topics: list[Dict[str, Any]], is_monitor_mode: bool) -> None:
+    if is_monitor_mode:
+        st.caption("No high-priority or below-50% gaps are currently flagged. Showing your lowest-mastery areas to monitor.")
+
+    cols = st.columns(3, gap="medium")
+    for idx, item in enumerate(topics):
+        prio = item["priority"]
+        prio_label = f"Monitor · {prio.title()}" if is_monitor_mode else f"{prio.title()} Priority"
+        mastery_val = float(item["mastery"])
+        topic_raw = item["topic"]
+        topic_display = topic_raw.title() if topic_raw == topic_raw.lower() else topic_raw
+        card_html = (
+            f'<div class="la-attn-card la-attn-{prio}">'
+            f'<div>'
+            f'<div class="la-attn-top">'
+            f'<span class="la-attn-rank">FOCUS {idx + 1:02d}</span>'
+            f'<span class="la-attn-pill {prio}">{html.escape(prio_label)}</span>'
+            f'</div>'
+            f'<h3 class="la-attn-topic">{html.escape(topic_display)}</h3>'
+            f'<div class="la-attn-meter-row">'
+            f'<span class="la-attn-meter-label">Estimated mastery</span>'
+            f'<span class="la-attn-meter-val">{mastery_val:.0f}%</span>'
+            f'</div>'
+            f'<div class="la-attn-track" role="progressbar" aria-valuenow="{mastery_val:.0f}" aria-valuemin="0" aria-valuemax="100">'
+            f'<div class="la-attn-fill {prio}" style="width:{mastery_val:.1f}%;"></div>'
+            f'</div>'
+            f'</div>'
+            f'<p class="la-attn-reason">{html.escape(item["reason"])}</p>'
+            f'</div>'
+        )
+        with cols[idx]:
+            st.markdown(card_html, unsafe_allow_html=True)
+
+
+def _render_attention_section(analysis: Dict[str, Any]) -> None:
+    """Render the 'Topics Needing More Attention' section from diagnosis skill gaps."""
+    skill_gaps = analysis.get("skill_gaps") if isinstance(analysis, dict) else None
+    topics, is_monitor_mode = select_attention_topics(skill_gaps, limit=3)
+
+    if is_monitor_mode:
+        kicker = "AREAS TO MONITOR · NO CRITICAL FLAGS"
+        note = "Lowest-mastery topics to keep on your radar"
+    else:
+        kicker = "FOCUS AREAS · PRIORITY DIAGNOSIS"
+        note = f"Top {len(topics)} topic(s) prioritized from skill gaps" if topics else "No skill gaps flagged"
+
+    st.markdown(
+        f'<div class="la-section-head">'
+        f'<div><div class="la-section-kicker">{kicker}</div>'
+        f'<h2 class="la-section-title">Topics Needing More Attention</h2></div>'
+        f'<div class="la-section-note">{html.escape(note)}</div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    if not topics:
+        st.markdown(
+            '<div class="la-callout"><div class="la-callout-label">Diagnosis status</div>'
+            '<div class="la-callout-body">No weak topics or skill gaps were returned in this diagnosis. '
+            'Complete a quiz or add target topics to surface priority areas.</div></div>',
+            unsafe_allow_html=True,
+        )
+        return
+
+    _render_attention_cards(topics, is_monitor_mode)
+
+
 def _render_evaluation_card(ev: Dict[str, Any], topic: str, idx: int, generate_fn) -> None:
     m1, m2, m3 = st.columns(3)
     m1.metric("Marks", f"{ev['total_marks']:g} / {ev['max_marks']:g}")
@@ -692,6 +766,8 @@ m2.metric("Effective level", analysis["effective_level"].title())
 m3.metric("Modules", len(res["curriculum"]["modules"]))
 m4.metric("Quality score", f"{review['score']:.0%}", "approved" if review["approved"] else "needs review")
 
+_render_attention_section(analysis)
+
 st.markdown(
     '<div class="la-section-head"><div><div class="la-section-kicker">02 · STUDY WORKSPACE</div>'
     '<h2 class="la-section-title">Explore your learning pack</h2></div>'
@@ -907,6 +983,17 @@ if view == VIEWS[4]:
             )
     if ss.get("graded"):
         new_profile = update_profile(LearnerProfile.model_validate(ss.profile), ss.graded["topic_scores"])
+        preview_topics, preview_monitor = preview_attention_from_quiz(
+            new_profile,
+            ss.graded["topic_scores"],
+            analysis.get("skill_gaps"),
+        )
+        st.subheader("Topics needing more attention after this quiz")
+        if preview_topics:
+            _render_attention_cards(preview_topics, preview_monitor)
+            st.caption("Preview based on your updated learner mastery. Click 'Adapt' below to regenerate your curriculum around these priorities.")
+        else:
+            st.success("All assessed topics currently meet mastery targets. Click 'Adapt' below to advance your curriculum.")
         with st.expander("Updated learner model"):
             st.json(new_profile.model_dump())
         if st.button("Adapt: regenerate plan from my quiz results", type="primary"):
